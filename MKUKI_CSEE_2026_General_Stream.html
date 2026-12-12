@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MKUKI | CSEE 2026 General Stream</title>
+<style>
+:root{--blue:#173b70;--blue2:#245a9b;--gold:#c69b3c;--bg:#f3f6fa;--ink:#172334;--muted:#64748b;--line:#dbe3ed;--green:#167447;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+.wrap{max-width:1280px;margin:24px auto;padding:0 16px}
+header{background:linear-gradient(120deg,var(--blue),var(--blue2));color:white;padding:22px;border-radius:14px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:30px;letter-spacing:1px}.sub{margin-top:6px;color:#e4edf9}.year{border:1px solid #ffffff70;padding:9px 13px;border-radius:8px;font-weight:bold}
+.actions,.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:7px;padding:10px 13px;font-weight:bold;cursor:pointer;background:#e6edf6;color:#183454}
+button.primary{background:var(--blue2);color:white}button.gold{background:var(--gold);color:#18283d}button.danger{background:#fee4e2;color:#912018}button.small{padding:6px 9px;font-size:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0;box-shadow:0 3px 12px #1723340a}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:20px 0 10px}
+.notice{border-left:4px solid var(--gold);background:#fff9e9;padding:12px 14px;border-radius:7px;line-height:1.5;font-size:13px;margin:14px 0}
+.success{color:var(--green);font-size:13px}.error{color:var(--red);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+label{display:grid;gap:6px;font-size:13px;font-weight:bold;color:#334155}
+input,select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;background:white;color:var(--ink);font:inherit}
+.tabs{margin:16px 0}.tab.active{background:var(--blue);color:white}
+.hidden{display:none!important}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{padding:10px;border-bottom:1px solid #e5eaf1;text-align:left;font-size:13px;white-space:nowrap}th{background:#edf3fa;color:#213c5c}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f7f9fc;border:1px solid var(--line);border-radius:9px;padding:13px;color:var(--muted);font-size:13px}.stat b{display:block;color:var(--ink);font-size:24px;margin-top:5px}
+.subject-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.subject-option{display:flex;align-items:center;gap:7px;padding:8px;background:#f7f9fc;border-radius:7px;font-weight:normal}.subject-option input{width:auto}
+.pass{color:var(--green);font-weight:bold}.fail{color:var(--red);font-weight:bold}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.report{max-width:900px;margin:0 auto}.report h2,.report h3{text-align:center}.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.report-head{text-align:center;border-bottom:2px solid var(--blue);padding-bottom:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:repeat(2,1fr)}.subject-list{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{padding:0 9px}.panel{padding:13px}.report-meta{grid-template-columns:1fr}h1{font-size:25px}}
+@media print{body{background:white}.wrap>header,.tabs,.no-print,footer,#message{display:none!important}.wrap{margin:0;padding:0}.panel{border:0;box-shadow:none;padding:0}.report{display:block!important}.report table{min-width:0}.report th,.report td{font-size:10px;padding:6px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+ <div><h1>MKUKI</h1><div class="sub">FORM FOUR STUDENT RESULTS MANAGEMENT SYSTEM</div></div>
+ <div class="year">CSEE 2026 · GENERAL STREAM</div>
+ <div class="actions no-print"><button id="exportBtn">Export Excel (CSV)</button><button id="backupBtn">Backup records</button><label style="color:white">Restore backup<input type="file" id="restoreFile" accept=".json,application/json"></label></div>
+</header>
+<div class="notice no-print"><b>NECTA CSEE 2026 – General Stream.</b> Subject final mark is calculated as CA 30% + Final Examination 70%. Grades: A 75–100, B 65–74, C 45–64, D 30–44, F 0–29. A–D are passes; F is fail. Division uses the best seven subject points. This is a school-based management tool, not official NECTA software and it does not submit marks to PReMS.</div>
+<div id="message" class="muted" role="status" aria-live="polite"></div>
+<section class="panel no-print"><div class="cards">
+ <div class="stat">Registered students<b id="statStudents">0</b></div><div class="stat">Subject results<b id="statEntries">0</b></div><div class="stat">Passed subjects<b id="statPass">0</b></div><div class="stat">Failed subjects<b id="statFail">0</b></div>
+</div></section>
+<nav class="tabs no-print">
+ <button class="tab active" data-tab="students">Students & Subjects</button><button class="tab" data-tab="marks">Enter Marks</button><button class="tab" data-tab="results">Class Results</button><button class="tab" data-tab="report">Report Card</button><button class="tab" data-tab="settings">Subjects & Rules</button>
+</nav>
+<section id="students" class="panel tab-page">
+ <h2>Register student</h2>
+ <form id="studentForm">
+  <div class="grid">
+   <label>Student full name<input id="studentName" required maxlength="100"></label>
+   <label>Candidate number<input id="studentRoll" required maxlength="40"></label>
+   <label>Sex<select id="studentSex"><option value="">Not specified</option><option value="F">Female</option><option value="M">Male</option></select></label>
+   <label>Class / stream<input id="studentClass" value="Form Four - General Stream" maxlength="50"></label>
+  </div>
+  <h3>Subjects registered</h3><p class="muted">The seven core subjects are compulsory. Select up to two additional bias subjects and up to one optional subject (maximum ten subjects in total).</p>
+  <div id="subjectChoices"></div>
+  <div class="actions"><button class="primary" type="submit">Save student</button><button type="reset">Clear form</button></div>
+ </form>
+ <h3>Registered students</h3><div class="table-wrap"><table><thead><tr><th>Candidate No.</th><th>Student name</th><th>Class</th><th>Subjects</th><th>Action</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+</section>
+<section id="marks" class="panel tab-page hidden">
+ <h2>Enter / update marks</h2>
+ <form id="marksForm"><div class="grid">
+  <label>Student<select id="markStudent" required></select></label><label>Subject<select id="markSubject" required></select></label>
+  <label>Continuous Assessment (0–100)<input id="caMark" type="number" min="0" max="100" step="0.01" required></label>
+  <label>Final Examination (0–100)<input id="feMark" type="number" min="0" max="100" step="0.01" required></label>
+ </div><p class="muted">Final subject mark = (CA × 0.30) + (Final Examination × 0.70). Enter each component as a percentage mark out of 100.</p>
+ <button class="primary" type="submit">Save marks</button></form>
+ <h3>Saved subject marks</h3><div class="table-wrap"><table><thead><tr><th>Candidate</th><th>Name</th><th>Subject</th><th>CA</th><th>FE</th><th>Final mark</th><th>Grade</th><th>Action</th></tr></thead><tbody id="markRows"></tbody></table></div>
+</section>
+<section id="results" class="panel tab-page hidden">
+ <h2>Class results, ranking and divisions</h2><div class="grid no-print">
+  <label>Search<input id="resultSearch" placeholder="Name or candidate number"></label>
+  <label>Division<select id="divisionFilter"><option value="">All divisions</option><option>I</option><option>II</option><option>III</option><option>IV</option><option>0</option><option>Not classified</option></select></label>
+  <label>Class filter<input id="classFilter" placeholder="Class name"></label>
+  <label>Sort<select id="sortResults"><option value="position">Position</option><option value="name">Name A–Z</option><option value="average">Average high–low</option></select></label>
+ </div><div class="table-wrap"><table><thead><tr><th>Position</th><th>Candidate</th><th>Name</th><th>Subjects</th><th>Total</th><th>Average</th><th>Pass</th><th>Fail</th><th>Best 7 points</th><th>Division</th></tr></thead><tbody id="classRows"></tbody></table></div>
+ <p class="muted">Division is calculated from the best seven graded subjects. If fewer than seven subjects have marks, the special Division IV eligibility rule is applied; otherwise the candidate is Division 0. Ranking is a school comparison by average mark, not a NECTA-issued position.</p>
+</section>
+<section id="report" class="panel tab-page hidden">
+ <div class="no-print"><h2>Individual report card</h2><label style="max-width:460px">Select student<select id="reportStudent"></select></label><div style="margin-top:12px"><button class="primary" id="printBtn">Print report card</button></div></div>
+ <div id="reportCard" class="report"><p class="muted">Select a student.</p></div>
+</section>
+<section id="settings" class="panel tab-page hidden">
+ <h2>Subjects & CSEE settings</h2>
+ <div class="notice">The 2026 profile is locked to General Stream grading: CA 30%, FE 70%; A=75+, B=65+, C=45+, D=30+, otherwise F. These official-alignment settings cannot be changed here to avoid accidental non-NECTA grading.</div>
+ <h3>Subject list</h3><p class="muted">The 2026 CSEE selection layout follows NECTA’s published CSEE subject structure: seven core subjects, up to two additional bias subjects and up to one optional subject (maximum ten). The school must verify each candidate’s approved registration. Added custom subjects appear in the subject library but are not automatically placed in a NECTA category.</p>
+ <div id="subjectSettings" class="subject-list"></div>
+ <div class="grid"><label>New subject name<input id="newSubject" placeholder="Enter subject name"></label><div style="align-self:end"><button class="primary" id="addSubject" type="button">Add subject</button></div></div>
+ <h3>NECTA grade reference</h3><div class="table-wrap"><table><thead><tr><th>Mark range</th><th>Grade</th><th>Points</th><th>Interpretation</th></tr></thead><tbody>
+ <tr><td>75–100</td><td>A</td><td>1</td><td>Excellent</td></tr><tr><td>65–74</td><td>B</td><td>2</td><td>Very Good</td></tr><tr><td>45–64</td><td>C</td><td>3</td><td>Good</td></tr><tr><td>30–44</td><td>D</td><td>4</td><td>Satisfactory</td></tr><tr><td>0–29</td><td>F</td><td>5</td><td>Fail</td></tr>
+ </tbody></table></div>
+</section>
+<footer>MKUKI · CSEE 2026 General Stream · Local browser storage</footer>
+</main>
+<script>
+(()=>{'use strict';
+const STORAGE_KEY='mkuki_form_four_v1', LEGACY_KEY='results';
+const CORE=['Civics','History','Geography','Kiswahili','English Language','Biology','Basic Mathematics'];
+const BIAS=['Physics','Chemistry','Commerce','Book Keeping','Food and Nutrition','Textile and Dress Making','Building Construction','Architectural Draughting','Surveying','Carpentry and Joinery','Brickwork and Masonry','Painting and Sign Writing','Plumbing','Electrical Installation','Electrical Engineering Science','Radio and Television Servicing','Electrical Draughting','Refrigeration and Air Conditioning','Plant and Equipment Maintenance','Workshop Technology','Motor Vehicle Mechanics','Welding and Metal Fabrication','Fitting and Turning','Auto Electric','Mechanical Draughting','Foundry and Blacksmith'];
+const OPTIONAL=['Bible Knowledge','Elimu ya Dini ya Kiislamu','Fine Art','Music','Physical Education','French Language','Literature in English','Arabic Language','Agricultural Science','Information and Computer Studies','Additional Mathematics'];
+const DEFAULT_SUBJECTS=[...CORE,...BIAS,...OPTIONAL];
+const RULES={ca:30,fe:70,A:75,B:65,C:45,D:30};
+let db={students:[],subjects:[...DEFAULT_SUBJECTS],settings:{...RULES}};
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const round=n=>Math.round((n+Number.EPSILON)*100)/100;
+function message(t,err=false){$('message').textContent=t;$('message').className=err?'error':'success'}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db))}
+function normalise(){
+ db.students=db.students.map((s,i)=>{s=s||{};let subs=Array.isArray(s.subjects)?s.subjects:(s.marks?Object.keys(s.marks):[]);return {...s,id:String(s.id||('student_'+i+'_'+Date.now())),name:String(s.name||''),roll:String(s.roll||''),sex:s.sex||'',className:s.className||'Form Four - General Stream',subjects:[...new Set(subs)],marks:s.marks&&typeof s.marks==='object'?s.marks:{}}});
+ db.subjects=[...new Set([...(Array.isArray(db.subjects)?db.subjects:[]),...db.students.flatMap(s=>s.subjects)])];
+}
+function load(){
+ try{const raw=localStorage.getItem(STORAGE_KEY);if(raw){const parsed=JSON.parse(raw);if(parsed&&Array.isArray(parsed.students)){db={...db,...parsed,subjects:Array.isArray(parsed.subjects)?parsed.subjects:[...DEFAULT_SUBJECTS]};normalise();return;}}}catch(e){console.error(e);message('Saved MKUKI data could not be read. No stored data was deleted.',true);return}
+ // Preserve and migrate the original one-subject results array without deleting it.
+ try{const old=JSON.parse(localStorage.getItem(LEGACY_KEY)||'[]');if(Array.isArray(old)&&old.length){old.forEach((r,i)=>{if(!r||!r.name||!r.roll)return;db.students.push({id:'legacy_'+i+'_'+Date.now(),name:String(r.name),roll:String(r.roll),sex:'',className:'Form Four - General Stream',subjects:['Legacy result'],marks:{'Legacy result':{ca:Number(r.marks)||0,fe:Number(r.marks)||0,legacyFinal:true}}})});db.subjects.push('Legacy result');save();message('Original results copied into MKUKI. The original “results” storage was kept unchanged. Legacy marks are carried forward as entered values.');}}catch(e){message('Could not migrate the old results. The original data remains untouched.',true)}
+}
+function finalMark(m){return round((Number(m.ca)*.30)+(Number(m.fe)*.70))}
+function grade(mark){if(mark>=75)return {grade:'A',points:1};if(mark>=65)return {grade:'B',points:2};if(mark>=45)return {grade:'C',points:3};if(mark>=30)return {grade:'D',points:4};return {grade:'F',points:5}}
+function summary(st){
+ const entries=st.subjects.map(subject=>({subject,mark:st.marks[subject]?finalMark(st.marks[subject]):null})).filter(x=>x.mark!==null);
+ const total=round(entries.reduce((a,x)=>a+x.mark,0)),average=entries.length?round(total/entries.length):0;
+ const graded=entries.map(x=>({...x,...grade(x.mark)})),passed=graded.filter(x=>x.grade!=='F').length,failed=graded.length-passed;
+ const best7=[...graded].sort((a,b)=>a.points-b.points||b.mark-a.mark).slice(0,7);
+ const points=best7.length===7?best7.reduce((a,x)=>a+x.points,0):null;
+ let division='Not classified';
+ if(points!==null){division=points<=17?'I':points<=21?'II':points<=25?'III':points<=33?'IV':'0'}
+ else if(entries.length>0){const hasCOrBetter=graded.some(x=>x.grade==='A'||x.grade==='B'||x.grade==='C');const dCount=graded.filter(x=>x.grade==='D').length;division=(hasCOrBetter||dCount>=2)?'IV':'0'}
+ return {entries,total,average,passed,failed,points,division,best7};
+}
+function ranked(){const a=db.students.map(st=>({st,s:summary(st)})).filter(x=>x.s.entries.length).sort((x,y)=>y.s.average-x.s.average||x.st.name.localeCompare(y.st.name));let prev=null,pos=0;a.forEach((x,i)=>{if(prev===null||x.s.average!==prev)pos=i+1;x.position=pos;prev=x.s.average});return a}
+function renderSubjectChoices(){
+ const bias=db.subjects.filter(x=>BIAS.includes(x)),optional=db.subjects.filter(x=>OPTIONAL.includes(x));
+ $('subjectChoices').innerHTML=`<h4>Seven compulsory core subjects</h4><div class="subject-list">${CORE.map(x=>`<label class="subject-option"><input type="checkbox" checked disabled> ${safe(x)}</label>`).join('')}</div>
+ <h4>Additional bias subjects — select up to TWO</h4><div class="subject-list">${bias.map(x=>`<label class="subject-option"><input type="checkbox" class="bias-choice" value="${safe(x)}"> ${safe(x)}</label>`).join('')}</div>
+ <h4>Optional subjects — select up to ONE</h4><div class="subject-list">${optional.map(x=>`<label class="subject-option"><input type="checkbox" class="optional-choice" value="${safe(x)}"> ${safe(x)}</label>`).join('')}</div>`;
+ $('subjectSettings').innerHTML=db.subjects.map(x=>`<label class="subject-option"><input type="checkbox" checked disabled> ${safe(x)}</label>`).join('');
+ $('subjectChoices').querySelectorAll('.bias-choice').forEach(el=>el.addEventListener('change',()=>{if($('subjectChoices').querySelectorAll('.bias-choice:checked').length>2){el.checked=false;message('Select no more than two additional bias subjects.',true)}}));
+ $('subjectChoices').querySelectorAll('.optional-choice').forEach(el=>el.addEventListener('change',()=>{if($('subjectChoices').querySelectorAll('.optional-choice:checked').length>1){el.checked=false;message('Select no more than one optional subject.',true)}}));
+}
+function updateSelects(){
+ const oldM=$('markStudent').value,oldR=$('reportStudent').value,opts=db.students.map(s=>`<option value="${safe(s.id)}">${safe(s.roll)} — ${safe(s.name)}</option>`).join('');
+ $('markStudent').innerHTML=opts||'<option value="">Register a student first</option>';$('reportStudent').innerHTML=opts||'<option value="">No students registered</option>';
+ if(db.students.some(s=>s.id===oldM))$('markStudent').value=oldM;if(db.students.some(s=>s.id===oldR))$('reportStudent').value=oldR;updateMarkSubjects();
+}
+function updateMarkSubjects(){const s=db.students.find(x=>x.id===$('markStudent').value);$('markSubject').innerHTML=s?s.subjects.map(x=>`<option>${safe(x)}</option>`).join(''):'<option value="">No subjects</option>'}
+function renderStudents(){$('studentRows').innerHTML=db.students.map(s=>`<tr><td>${safe(s.roll)}</td><td>${safe(s.name)}</td><td>${safe(s.className)}</td><td>${s.subjects.length}</td><td><button class="small danger" data-delete-student="${safe(s.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No students registered.</td></tr>'}
+function renderMarks(){let rows=[];db.students.forEach(s=>s.subjects.forEach(sub=>{let m=s.marks[sub];if(!m)return;let f=finalMark(m),g=grade(f);rows.push(`<tr><td>${safe(s.roll)}</td><td>${safe(s.name)}</td><td>${safe(sub)}</td><td>${m.ca}</td><td>${m.fe}</td><td>${f}</td><td>${g.grade}</td><td><button class="small danger" data-delete-mark="${safe(s.id)}" data-subject="${safe(sub)}">Remove</button></td></tr>`)}));$('markRows').innerHTML=rows.join('')||'<tr><td colspan="8">No marks entered yet.</td></tr>'}
+function renderResults(){let list=ranked(),q=$('resultSearch').value.trim().toLowerCase(),d=$('divisionFilter').value,c=$('classFilter').value.trim().toLowerCase(),sort=$('sortResults').value;
+ list=list.filter(x=>(!q||x.st.name.toLowerCase().includes(q)||x.st.roll.toLowerCase().includes(q))&&(!d||x.s.division===d)&&(!c||x.st.className.toLowerCase().includes(c)));
+ if(sort==='name')list.sort((a,b)=>a.st.name.localeCompare(b.st.name));else if(sort==='average')list.sort((a,b)=>b.s.average-a.s.average);
+ $('classRows').innerHTML=list.map(x=>`<tr><td>${x.position}</td><td>${safe(x.st.roll)}</td><td>${safe(x.st.name)}</td><td>${x.s.entries.length}</td><td>${x.s.total}</td><td>${x.s.average}</td><td class="pass">${x.s.passed}</td><td class="fail">${x.s.failed}</td><td>${x.s.points??'—'}</td><td><b>${safe(x.s.division)}</b></td></tr>`).join('')||'<tr><td colspan="10">No matching results.</td></tr>'}
+function renderStats(){let e=db.students.flatMap(s=>summary(s).entries);$('statStudents').textContent=db.students.length;$('statEntries').textContent=e.length;$('statPass').textContent=e.filter(x=>grade(x.mark).grade!=='F').length;$('statFail').textContent=e.filter(x=>grade(x.mark).grade==='F').length}
+function renderReport(){let st=db.students.find(s=>s.id===$('reportStudent').value);if(!st){$('reportCard').innerHTML='<p class="muted">Select a student to display the report card.</p>';return}
+ let s=summary(st),rank=ranked().find(x=>x.st.id===st.id);
+ let rows=s.entries.map(x=>{let m=st.marks[x.subject],g=grade(x.mark);return `<tr><td>${safe(x.subject)}</td><td>${m.ca}</td><td>${m.fe}</td><td>${x.mark}</td><td>${g.grade}</td><td>${g.points}</td><td>${g.grade==='F'?'FAIL':'PASS'}</td></tr>`}).join('');
+ $('reportCard').innerHTML=`<div class="report-head"><h2>STUDENT ACADEMIC REPORT</h2><h3>MKUKI SECONDARY SCHOOL RESULTS SYSTEM</h3><b>CERTIFICATE OF SECONDARY EDUCATION EXAMINATION (CSEE) · 2026</b><p>GENERAL STREAM</p></div><div class="report-meta"><div><b>Candidate name:</b> ${safe(st.name)}</div><div><b>Candidate number:</b> ${safe(st.roll)}</div><div><b>Class:</b> ${safe(st.className)}</div><div><b>Sex:</b> ${safe(st.sex||'—')}</div></div><div class="table-wrap"><table><thead><tr><th>Subject</th><th>CA (30%)</th><th>FE (70%)</th><th>Final mark</th><th>Grade</th><th>Points</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="7">No marks entered.</td></tr>'}</tbody></table></div><div class="report-meta"><div><b>Total marks:</b> ${s.total}</div><div><b>Average:</b> ${s.average}</div><div><b>Subjects passed:</b> ${s.passed}</div><div><b>Subjects failed:</b> ${s.failed}</div><div><b>Best seven points:</b> ${s.points??'Not applicable'}</div><div><b>Division:</b> ${safe(s.division)}</div><div><b>School position:</b> ${rank?rank.position:'—'}</div></div><p class="muted">School-generated report. It is not an official NECTA result slip.</p><div style="display:flex;justify-content:space-between;margin-top:35px"><span>Class teacher: __________________</span><span>Head of school: __________________</span></div>`}
+function renderAll(){renderStudents();updateSelects();renderMarks();renderResults();renderStats();renderReport()}
+function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function exportCSV(){let rows=[['Position','Candidate Number','Student Name','Class','Subject','CA','Final Examination','Final Mark','Grade','Points','Status','Total','Average','Passed','Failed','Best 7 Points','Division']];
+ ranked().forEach(x=>x.s.entries.forEach(e=>{let m=x.st.marks[e.subject],g=grade(e.mark);rows.push([x.position,x.st.roll,x.st.name,x.st.className,e.subject,m.ca,m.fe,e.mark,g.grade,g.points,g.grade==='F'?'FAIL':'PASS',x.s.total,x.s.average,x.s.passed,x.s.failed,x.s.points??'',x.s.division])}));
+ let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'MKUKI_CSEE_2026_General_Stream.csv')}
+function backup(){download(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'MKUKI_CSEE_2026_Backup.json')}
+function restore(file){let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||!Array.isArray(d.students)||!Array.isArray(d.subjects))throw Error('Invalid backup file');if(!confirm('Replace current MKUKI records with this backup? Export a backup first if needed.'))return;db={...d,settings:{...RULES,...(d.settings||{})}};normalise();save();renderSubjectChoices();renderAll();message('Backup restored successfully.')}catch(e){message('Restore failed: '+e.message,true)}};r.readAsText(file)}
+function showTab(id){document.querySelectorAll('.tab-page').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='report')renderReport()}
+$('studentForm').addEventListener('submit',e=>{e.preventDefault();let name=$('studentName').value.trim(),roll=$('studentRoll').value.trim();if(db.students.some(s=>s.roll.toLowerCase()===roll.toLowerCase()))return message('That candidate number is already registered.',true);let subs=[...CORE,...[...$('subjectChoices').querySelectorAll('.bias-choice:checked')].map(x=>x.value),...[...$('subjectChoices').querySelectorAll('.optional-choice:checked')].map(x=>x.value)];if(subs.length>10)return message('A CSEE candidate cannot have more than ten subjects.',true);db.students.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,roll,sex:$('studentSex').value,className:$('studentClass').value.trim()||'Form Four - General Stream',subjects:subs,marks:{}});save();e.target.reset();$('studentClass').value='Form Four - General Stream';renderAll();message('Student registered successfully.')});
+$('markStudent').addEventListener('change',updateMarkSubjects);
+$('marksForm').addEventListener('submit',e=>{e.preventDefault();let st=db.students.find(s=>s.id===$('markStudent').value),sub=$('markSubject').value,ca=Number($('caMark').value),fe=Number($('feMark').value);if(!st||!st.subjects.includes(sub))return message('Select a valid student and subject.',true);if(ca<0||ca>100||fe<0||fe>100)return message('Marks must be between 0 and 100.',true);st.marks[sub]={ca,fe};save();renderAll();message('Marks saved. Final mark: '+finalMark({ca,fe}))});
+document.addEventListener('click',e=>{let d=e.target.dataset;if(d.deleteStudent&&confirm('Delete this student and their marks?')){db.students=db.students.filter(s=>s.id!==d.deleteStudent);save();renderAll();message('Student deleted.')}if(d.deleteMark){let s=db.students.find(x=>x.id===d.deleteMark);if(s){delete s.marks[d.subject];save();renderAll();message('Subject marks removed.')}}});
+['resultSearch','divisionFilter','classFilter','sortResults'].forEach(id=>$(id).addEventListener('input',renderResults));
+$('reportStudent').addEventListener('change',renderReport);$('printBtn').addEventListener('click',()=>{renderReport();window.print()});
+$('exportBtn').addEventListener('click',exportCSV);$('backupBtn').addEventListener('click',backup);$('restoreFile').addEventListener('change',e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''});
+$('addSubject').addEventListener('click',()=>{let s=$('newSubject').value.trim();if(!s)return;if(db.subjects.some(x=>x.toLowerCase()===s.toLowerCase()))return message('That subject already exists.',true);db.subjects.push(s);BIAS.push(s);$('newSubject').value='';renderSubjectChoices();save();message('Subject added to the additional-subject choices. Confirm it is approved for the candidate before registration.')});
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+load();renderSubjectChoices();renderAll();
+})();
+</script>
+</body></html>
